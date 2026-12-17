@@ -22,5 +22,6 @@ class AppConfig {
         ApiConfig api_config;
 
         void validate() const;
+        toml::table toToml() const;
 
 };

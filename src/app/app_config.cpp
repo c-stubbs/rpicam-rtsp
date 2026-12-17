@@ -1,4 +1,6 @@
 #include "app_config.h"
+#include "rpicam_vid_wrapper_config.h"
+#include "rtsp_server_config.h"
 
 AppConfig AppConfig::fromToml(const toml::table& config)
 {
@@ -20,4 +22,14 @@ AppConfig::AppConfig(std::string log_level, RtspServerConfig rtsp_server_config,
 void AppConfig::validate() const
 {
     // TODO
+}
+
+toml::table AppConfig::toToml() const
+{
+    toml::table table;
+    table.insert(RtspServerConfig::kTomlKey, rtsp_server_config.toToml());
+    table.insert(RpiCamVidWrapperConfig::kTomlKey, rpicam_vid_wrapper_config.toToml());
+    table.insert(ApiConfig::kTomlKey, api_config.toToml());
+
+    return table;
 }

@@ -2,8 +2,8 @@
 
 ApiConfig ApiConfig::fromToml(const toml::table& config)
 {
-    return ApiConfig{config["api"]["run"].value_or(false),
-                     config["api"]["log_level"].value_or("info")};
+    return ApiConfig{config[kTomlKey]["run"].value_or(false),
+                     config[kTomlKey]["log_level"].value_or("info")};
 }
 
 ApiConfig::ApiConfig(bool run, std::string log_level)
@@ -15,4 +15,13 @@ ApiConfig::ApiConfig(bool run, std::string log_level)
 
 void ApiConfig::validate() const
 {
+}
+
+toml::table ApiConfig::toToml() const
+{
+    toml::table table;
+    table.insert("run", run);
+    table.insert("log_level", log_level);
+
+    return table;
 }
