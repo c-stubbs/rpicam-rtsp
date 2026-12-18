@@ -69,7 +69,7 @@ install(
 
 # Install the rpicam-rtsp systemd user conf
 install(
-    FILES packaging/rpicam-rtsp.config
+    FILES packaging/rpicam-rtsp.conf
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/sysusers.d
 )
 
@@ -78,12 +78,16 @@ file(WRITE ${CMAKE_BINARY_DIR}/conffiles "/etc/rpicam-rtsp/config.toml\n")
 
 set(CPACK_GENERATOR "DEB")
 set(CPACK_PACKAGE_NAME "rpicam-rtsp")
-set(CPACK_PACKAGE_VERSION "1.2.0")
+set(CPACK_PACKAGE_VERSION "1.3.0")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "A GStreamer-based RTSP wrapper around rpicam-vid")
 set(CPACK_DEBIAN_PACKAGE_MANTAINER "Chandler Stubbs")
 set(CPACK_PACKAGE_CONTACT "todo@gmail.com")
 set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
-set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA "${CMAKE_BINARY_DIR}/conffiles")
+set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA 
+    "${CMAKE_BINARY_DIR}/conffiles"
+    "packaging/postinst"
+)
 set(CPACK_DEBIAN_PACKAGE_DEPENDS "rpicam-apps, libgstreamer1.0-0, libgstrtspserver-1.0-0, libfmt10")
+set(CPACK_DEBUIAN_PACKAGE_CONTROL_EXTRA
 
 include(CPack)
