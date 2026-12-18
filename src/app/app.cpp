@@ -5,8 +5,9 @@
 
 #include <toml++/toml.hpp>
 
-App::App(const AppConfig& config)
+App::App(const AppConfig& config, const std::filesystem::path& config_path)
     : config_(config)
+    , config_path_(config_path)
     , log_("app", config.log_level)
     , thread_pool_(1, log_)
     , rpicam_(config.rpicam_vid_wrapper_config)
@@ -66,12 +67,20 @@ void App::setConfig(AppConfig config)
     config_ = config;
 }
 
-void App::writeConfig()
+bool App::writeConfig()
 {
-    // TODO: want this to read in the current file to a toml,
-    // compare it to the active toml, prune all differences,
-    // and only write the remaining. Would also like it to
-    // retain comments
+    std::filesystem::create_directories(config_path_.parent_path());
+
+    std::ofstream file(config_path_.string());
+
+    if (!file.is_open())
+    {
+        return false;
+    }
+
+    file << config_.toToml();
+    
+    return true;
 }
 
 void App::stop()

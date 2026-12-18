@@ -1,6 +1,7 @@
 #pragma once
 
 #include <atomic>
+#include <filesystem>
 
 #include "rpicam_vid_wrapper.h"
 #include "rtsp_server.h"
@@ -12,12 +13,12 @@
 class App {
 
     public:
-        App(const AppConfig& config); 
+        App(const AppConfig& config, const std::filesystem::path& config_path); 
         int run(int& argc, char *argv[]);
 
         AppConfig getConfig() const;
         void setConfig(AppConfig config);
-        void writeConfig();
+        bool writeConfig();
         void stop();
         
         void startRpiCamVid();
@@ -35,6 +36,8 @@ class App {
     private:
         static void signalHandler(int signal);
         inline static std::atomic<bool> running{true};
+        
+        std::filesystem::path config_path_;
         
         ThreadPool thread_pool_;
         RpiCamVidWrapper rpicam_;

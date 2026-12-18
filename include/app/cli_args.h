@@ -16,6 +16,8 @@ class CliArgs {
 
         std::optional<std::string> configPath() const;
 
+        bool useCachedConfig() const;
+
     private:
 
         template <typename T>
@@ -46,6 +48,7 @@ class CliArgs {
         };
 
         Option<std::string> config_{"config", "Path to the config file to use"};
+        Option<bool> use_cached_config_{"cached-config", "Use the cached config"};
         Option<std::string> log_level_{"log-level", "Options: trace, debug, info, warning, error, critical"};
 
         Option<int> rtsp_port_{"rtsp-port","Port for the RTSP server"};

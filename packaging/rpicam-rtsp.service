@@ -1,0 +1,18 @@
+[Unit]
+Description=Raspberry Pi Camera RTSP Server
+After=network.target
+
+[Service]
+Type=simple
+User=rpicam-rtsp
+Group=rpicam-rtsp
+
+StateDirectory=rpicam-rtsp
+StateDirectoryMode=0750
+
+ExecStart=/usr/bin/rpicam-rtsp --cached-config
+
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

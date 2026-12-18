@@ -61,6 +61,18 @@ install(
     DESTINATION ${CMAKE_INSTALL_SYSCONFDIR}/rpicam-rtsp
 )
 
+# Install system service
+install(
+    FILES packaging/rpicam-rtsp.service
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/systemd/system
+)
+
+# Install the rpicam-rtsp systemd user conf
+install(
+    FILES packaging/rpicam-rtsp.config
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/sysusers.d
+)
+
 # CPack for .deb file
 file(WRITE ${CMAKE_BINARY_DIR}/conffiles "/etc/rpicam-rtsp/config.toml\n")
 

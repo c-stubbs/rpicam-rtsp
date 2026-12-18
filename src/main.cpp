@@ -1,6 +1,7 @@
 #include <exception>
 #include <filesystem>
 #include <toml++/toml.h>
+#include <optional>
 
 #include "logger.h"
 #include "app.h"
@@ -9,6 +10,34 @@
 std::filesystem::path executable_dir()
 {
     return std::filesystem::read_symlink("/proc/self/exe").parent_path();
+}
+
+std::optional<std::filesystem::path> getConfigPath()
+{
+    if (const char* state_directory = std::getenv("STATE_DIRECTORY"))
+    {
+        return std::filesystem::path(state_directory) / "config.toml";
+    }
+    else // Running as a user (not systemd service)
+    {
+        if (const char* xdg_config = std::getenv("XDG_CONFIG_HOME"))
+        {
+            if (*xdg_config != '\0')
+            {
+                return std::filesystem::path(xdg_config) / "rpicam-rtsp" / "config.toml";
+            }
+        }
+ 
+        if (const char* home = std::getenv("HOME"))
+        {
+            if (*home != '\0')
+            {
+                return std::filesystem::path(home) / ".config" / "rpicam-rtsp" / "config.toml";
+            }
+        }
+
+        return std::nullopt;
+    }
 }
 
 int main(int argc, char *argv[])
@@ -31,26 +60,36 @@ int main(int argc, char *argv[])
         return 0;
     
     toml::table config_toml;
+    std::filesystem::path config_path;
 
     if (auto config_path_string = cli_args.configPath()) {
-        const auto config_path = std::filesystem::absolute(*config_path_string);
+        config_path = std::filesystem::absolute(*config_path_string);
             
         if (std::filesystem::exists(config_path)) {
             config_toml = toml::parse_file(config_path.string());
         }
         else {
             log.critical("Fatal error: config file not found");
+            return 1;
         }
     }
     else {
-        std::filesystem::path sys_config_path{"/etc/rpicam-rtsp/config.toml"};
-        std::filesystem::path local_config_path = executable_dir().parent_path() / "etc" / "rpicam-rtsp" / "config.toml";
 
-        if (std::filesystem::exists(sys_config_path)) {
-            config_toml = toml::parse_file(sys_config_path.string());
+        if (auto get_config_path = getConfigPath())
+        {
+            config_path = *get_config_path;
         }
-        else if (std::filesystem::exists(local_config_path)) {
-            config_toml = toml::parse_file(local_config_path.string());
+        else
+        {
+            log.critical("Fatal error: unable to determine path to config file");
+            return 1;
+        }
+
+        if (std::filesystem::exists(config_path) && cli_args.useCachedConfig()) {
+            config_toml = toml::parse_file(config_path.string());
+        }
+        else if (std::filesystem::exists("/etc/rpicam-rtsp/config.toml")) {
+            config_toml = toml::parse_file("/etc/rpicam-rtsp/config.toml");
         }
         else {
             log.critical("Fatal error: config file not found");
@@ -63,7 +102,7 @@ int main(int argc, char *argv[])
     cli_args.applyOverridesTo(app_config);
 
     try {
-        App app(app_config);
+        App app(app_config, config_path);
         return app.run(argc, argv);
     }
     catch (const std::exception& e)
