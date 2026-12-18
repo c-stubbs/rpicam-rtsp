@@ -3,12 +3,12 @@
 
 RtspServerConfig RtspServerConfig::fromToml(const toml::table& config)
 {
-    return RtspServerConfig{config["rtsp_server"]["port"].value_or(8554),
-                            config["rtsp_server"]["udp_port"].value_or(5000),
-                            config["rtsp_server"]["mount_point"].value_or("stream"),
-                            config["rtsp_server"]["pipeline"].value_or(""),
-                            config["rtsp_server"]["run"].value_or(true),
-                            config["rtsp_server"]["log_level"].value_or("info")};
+    return RtspServerConfig{config[kTomlKey]["port"].value_or(8554),
+                            config[kTomlKey]["udp_port"].value_or(5000),
+                            config[kTomlKey]["mount_point"].value_or("stream"),
+                            config[kTomlKey]["pipeline"].value_or(""),
+                            config[kTomlKey]["run"].value_or(true),
+                            config[kTomlKey]["log_level"].value_or("info")};
 }
 
 RtspServerConfig::RtspServerConfig(int port, int udp_port, std::string mount_point, std::string pipeline, bool run, std::string log_level)
@@ -27,6 +27,19 @@ void RtspServerConfig::validate() const
     validatePort();
     validateUdpPort();
     validateMountPoint();
+}
+
+toml::table RtspServerConfig::toToml() const
+{
+    toml::table table;
+    table.insert("port", port);
+    table.insert("udp_port", udp_port);
+    table.insert("mount_point", mount_point);
+    table.insert("pipeline", pipeline);
+    table.insert("run", run);
+    table.insert("log_level", log_level);
+
+    return table;
 }
 
 void RtspServerConfig::validatePort() const

@@ -10,6 +10,7 @@ void CliArgs::parse(int& argc, char *argv[])
     help_.addTo(options);
 
     config_.addTo(options);
+    use_cached_config_.addTo(options);
     log_level_.addTo(options);
     rtsp_port_.addTo(options);
     udp_port_.addTo(options);
@@ -30,6 +31,7 @@ void CliArgs::parse(int& argc, char *argv[])
         std::cout << options.help() << std::endl; 
 
     config_.getFrom(result);
+    use_cached_config_.getFrom(result);
     log_level_.getFrom(result);
     rtsp_port_.getFrom(result);
     udp_port_.getFrom(result);
@@ -95,4 +97,9 @@ void CliArgs::applyOverridesTo(AppConfig& app_config) const
     if (run_rpicam_vid_.value)
         app_config.rpicam_vid_wrapper_config.run = *(run_rpicam_vid_.value);
 
+}
+
+bool CliArgs::useCachedConfig() const
+{
+    return use_cached_config_.value.has_value();
 }

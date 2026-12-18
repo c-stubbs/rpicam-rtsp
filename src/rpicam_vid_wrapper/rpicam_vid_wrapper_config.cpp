@@ -2,33 +2,19 @@
 #include <stdexcept>
 #include <array> 
 #include <algorithm>
-#include <sstream>
+
+#include "string_utils.h"
 
 RpiCamVidWrapperConfig RpiCamVidWrapperConfig::fromToml(const toml::table& config)
 {
-    return RpiCamVidWrapperConfig{config["rpicam_vid"]["width"].value_or(1280),
-                                  config["rpicam_vid"]["height"].value_or(720),
-                                  config["rpicam_vid"]["framerate"].value_or(15),
-                                  config["rpicam_vid"]["bitrate"].value_or(1000000),
-                                  config["rpicam_vid"]["port"].value_or(5000),
-                                  splitString(config["rpicam_vid"]["raw_args"].value_or(""), ' '),
-                                  config["rpicam_vid"]["run"].value_or(true),
-                                  config["rpicam_vid"]["log_level"].value_or("info")};
-}
-
-std::vector<std::string> RpiCamVidWrapperConfig::splitString(const std::string& input, const char& delim)
-{
-    std::vector<std::string> result;
-    std::string item;
-
-    std::stringstream ss(input);
-    
-    while (std::getline(ss, item, delim))
-    {
-        result.push_back(item);
-    }
-
-    return result;
+    return RpiCamVidWrapperConfig{config[kTomlKey]["width"].value_or(1280),
+                                  config[kTomlKey]["height"].value_or(720),
+                                  config[kTomlKey]["framerate"].value_or(15),
+                                  config[kTomlKey]["bitrate"].value_or(1000000),
+                                  config[kTomlKey]["port"].value_or(5000),
+                                  StringUtils::splitString(config[kTomlKey]["raw_args"].value_or(""), ' '),
+                                  config[kTomlKey]["run"].value_or(true),
+                                  config[kTomlKey]["log_level"].value_or("info")};
 }
 
 RpiCamVidWrapperConfig::RpiCamVidWrapperConfig(int width, int height, int framerate, int bitrate, int port, std::vector<std::string> raw_args, bool run, std::string log_level) :
@@ -50,6 +36,21 @@ void RpiCamVidWrapperConfig::validate() const
     validateFramerate();
     validateBitrate();
     validatePort();
+}
+
+toml::table RpiCamVidWrapperConfig::toToml() const
+{
+    toml::table table;
+    table.insert("width", width);
+    table.insert("height", height);
+    table.insert("framerate", framerate);
+    table.insert("bitrate", bitrate);
+    table.insert("port", port);
+    table.insert("raw_args", StringUtils::vectorToString(raw_args));
+    table.insert("run", run);
+    table.insert("log_level", log_level);
+
+    return table;
 }
 
 void RpiCamVidWrapperConfig::validateResolution() const

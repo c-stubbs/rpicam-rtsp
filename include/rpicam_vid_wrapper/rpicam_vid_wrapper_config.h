@@ -8,7 +8,9 @@ class RpiCamVidWrapperConfig {
     public:
         static RpiCamVidWrapperConfig fromToml(const toml::table& config);
         RpiCamVidWrapperConfig(int width, int height, int framerate, int bitrate, int port, std::vector<std::string> raw_args, bool run, std::string log_level);
-        
+
+        static constexpr std::string_view kTomlKey = "rpicam_vid";
+
         int width;
         int height;
         int framerate;
@@ -19,9 +21,9 @@ class RpiCamVidWrapperConfig {
         bool run;
 
         void validate() const;
+        toml::table toToml() const;
 
     private:
-        static std::vector<std::string> splitString(const std::string& input, const char& delim);
 
         void validateResolution() const;
         void validateFramerate() const;

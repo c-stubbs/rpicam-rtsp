@@ -1,6 +1,10 @@
 [app]
 log_level = "info"
 
+[api]
+log_level = "info"
+run = true
+
 [rtsp_server]
 log_level = "info"
 port = 8554
