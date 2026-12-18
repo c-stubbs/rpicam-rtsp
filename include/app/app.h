@@ -2,6 +2,7 @@
 
 #include <atomic>
 #include <filesystem>
+#include <mutex>
 
 #include "rpicam_vid_wrapper.h"
 #include "rtsp_server.h"
@@ -27,18 +28,13 @@ class App {
         void startRtspServer();
         void stopRtspServer();
     
-        // App API
-        /**
-         * void saveConfig(); // write the current config to file
-         * void stop(); // stop the app, let systemd restart it
-         */
-
     private:
         static void signalHandler(int signal);
         inline static std::atomic<bool> running{true};
         
         std::filesystem::path config_path_;
-        
+        mutable std::mutex config_mutex_;
+
         ThreadPool thread_pool_;
         RpiCamVidWrapper rpicam_;
         RTSPServer rtsp_server_;

@@ -59,16 +59,20 @@ int App::run(int& argc, char *argv[])
 
 AppConfig App::getConfig() const
 {
+    std::lock_guard<std::mutex> lock(config_mutex_);
     return config_;
 }
 
 void App::setConfig(AppConfig config)
 {
+    std::lock_guard<std::mutex> lock(config_mutex_);
     config_ = config;
 }
 
 bool App::writeConfig()
 {
+    std::lock_guard<std::mutex> lock(config_mutex_);
+
     std::filesystem::create_directories(config_path_.parent_path());
 
     std::ofstream file(config_path_.string());

@@ -31,7 +31,8 @@ class Api {
         void onGetMarco(const httplib::Request& req, httplib::Response& res);
 
         void onPostSysStop(const httplib::Request& req, httplib::Response& res);
-        
+        void onPostSysSave(const httplib::Request& req, httplib::Response& res);
+
         void onGetCameraConfig(const httplib::Request& req, httplib::Response& res);
         void onPatchCameraConfig(const httplib::Request& req, httplib::Response& res);
         void onPostCameraStart(const httplib::Request& req, httplib::Response& res);

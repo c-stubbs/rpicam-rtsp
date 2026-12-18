@@ -95,6 +95,12 @@ bool Api::start()
                     this->onPostSysStop(req, res);
                 });
 
+    server.Post("/api/v1/sys/save",
+                [this](const httplib::Request& req, httplib::Response& res)
+                {
+                    this->onPostSysSave(req, res);
+                });
+
     server_thread_ = std::jthread([this](){
         server.listen("0.0.0.0", 8080);
     });
@@ -137,6 +143,16 @@ void Api::onPostSysStop(const httplib::Request& req, httplib::Response& res)
     thread_pool_.queue(task);
 
     res.status = httplib::StatusCode::Accepted_202;
+}
+
+void Api::onPostSysSave(const httplib::Request& req, httplib::Response& res)
+{
+    log_.trace("onPostSysSave() called");
+
+    if (app_.writeConfig())
+        res.status = httplib::StatusCode::OK_200;
+    else
+        res.status = httplib::StatusCode::InternalServerError_500;
 }
 
 void Api::onGetCameraConfig(const httplib::Request& req, httplib::Response& res)
