@@ -88,6 +88,5 @@ set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA
     "packaging/postinst"
 )
 set(CPACK_DEBIAN_PACKAGE_DEPENDS "rpicam-apps, libgstreamer1.0-0, libgstrtspserver-1.0-0, libfmt10")
-set(CPACK_DEBUIAN_PACKAGE_CONTROL_EXTRA
 
 include(CPack)
