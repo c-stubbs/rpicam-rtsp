@@ -2,6 +2,7 @@
 log_level = "info"
 
 [api]
+log_level = "info"
 run = true
 
 [rtsp_server]
